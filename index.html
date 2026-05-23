@@ -1,0 +1,1324 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBD AceroCalc — Generador de Lista de Compra</title>
+<style>
+  :root {
+    --bg:        #214F4E;
+    --surface:   #3F9795;                                                                                                                        /*CAMBIO DE COLOR, TERCER NIVEL*/
+    --border:    #FFFFFF;
+    --border-md: #FFFFFF;
+    --text:      #FFFFFF;
+    --text-muted:#000000;
+    --text-hint: #9E9C96;
+    --blue:      #000000;
+    --blue-bg:   #5ABAB8;                                                                                                                        /*CAMBIO DE COLOR, QUINTO NIVEL*/
+    --blue-bd:   #000000;
+    --green:     #000000;
+    --green-bg:  #5ABAB8;                                                                                                                        /*CAMBIO DE COLOR, QUINTO NIVEL*/
+    --green-bd:  #000000;
+    --amber:     #BFBFBF;
+    --amber-bg:  #BFBFBF;
+    --amber-bd:  #BFBFBF;
+    --red:       #FF0000;
+    --red-bg:    #FF8181;
+    --red-bd:    #FFFFFF;
+    --radius-sm: 15px;
+    --radius-md: 32px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: var(--text);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { display: block; }
+  .logo-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .logo-sub  { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  header nav { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ── Layout ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 28px 32px 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .full  { grid-column: 1 / -1; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #307270;                                                                                                                          /*CAMBIO DE COLOR, SEGUNDO NIVEL*/
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .card-body { padding: 18px; }
+
+  /* ── Buttons ── */
+  .btn {
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius-sm);
+    padding: 6px 13px;
+    font-size: 13px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    transition: background 0.1s, border-color 0.1s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { background: var(--bg); border-color: var(--text-muted); }
+  .btn:active { transform: scale(0.98); }
+  .btn-sm { padding: 3px 9px; font-size: 12px; }
+  .btn-primary {
+    background: #307270;                                                                                                                              /*CAMBIO DE COLOR, SEGUNDO NIVEL*/
+    color: #fff;
+    border-color: var(--text);
+    font-weight: 600;
+    padding: 10px 32px;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: #5ABAB8; border-color: #333; color:#000000}                                                                         /*CAMBIO DE COLOR, QUINTO NIVEL*/
+  .btn-danger { color: var(--red); border-color: var(--red-bd); }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn-export {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: var(--green-bd);
+    font-weight: 500;
+  }
+  .btn-export:hover { opacity: 0.85; }
+
+  /* ── Tables ── */
+  .tbl-wrap { overflow-x: auto; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.dt th {
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    background: #214F4E;                                                                                                /*COLOR CAMBIADO*/
+  }
+  table.dt td {
+    padding: 5px 9px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  table.dt tr:last-child td { border-bottom: none; }
+  table.dt input, table.dt select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 7px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+  }
+  table.dt input:focus, table.dt select:focus {
+    outline: 2px solid var(--blue);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+
+  /* ── Project row ── */
+  .proj-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .proj-row label { font-size: 13px; color: var(--text-muted); white-space: nowrap; font-weight: 500; }
+  .proj-row input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    width: 160px;
+  }
+
+  /* ── Generate bar ── */
+  .gen-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 0 4px;
+  }
+  .offcut-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-bd);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+  }
+  .kerf-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+  }
+  .kerf-control input {
+    width: 70px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 7px;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+  }
+  /* ── Metrics ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .metric {
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    padding: 8px 9px;
+    border: 1px solid var(--border);
+  }
+  .metric-label { font-size: 9px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; line-height: 1.2; }
+  .metric-value { font-size: 18px; font-weight: 600; letter-spacing: 0; line-height: 1.15; }
+  .metric-unit  { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .tab-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.1s;
+  }
+  .tab-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .tab-btn.active {
+    background: #214F4E;                                                                                                            /*CAMBIO DE COLOR, PRIMER NIVEL*/
+    color: #fff;
+    border-color: var(--text);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .badge-ok    { background: var(--green-bg); color: var(--green); }
+  .badge-warn  { background: var(--amber-bg); color: var(--amber); }
+  .badge-error { background: var(--red-bg); color: var(--red); }
+
+  /* ── Cut plan visuals ── */
+  .cut-group { margin-bottom: 20px; }
+  .cut-group-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .cut-group-sub { font-weight: 400; color: var(--text-muted); font-size: 12px; }
+  .cut-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+  .cut-bar-label { min-width: 56px; color: var(--text-muted); }
+  .cut-bar {
+    flex: 1;
+    height: 22px;
+    display: flex;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .seg-cut  { background: #185FA5; }
+  .seg-kerf { background: #D3D1C7; width: 2px; flex-shrink: 0; }
+  .seg-offcut { background: var(--green); }
+  .seg-waste  { background: #EF9F27; }
+  .cut-tail { min-width: 140px; font-size: 11px; color: var(--text-muted); }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 36px 24px;
+    font-size: 14px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-hint);
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border-md);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: var(--bg);
+  }
+  .upload-zone:hover { border-color: var(--blue); background: var(--blue-bg); }
+  .upload-zone.drag-over { border-color: var(--blue); background: var(--blue-bg); }
+  .upload-zone input[type=file] { display: none; }
+  .upload-icon { font-size: 20px; flex-shrink: 0; }
+  .upload-text { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+  .upload-text strong { color: var(--text); }
+  .upload-actions { margin-left: auto; flex-shrink: 0; display: flex; gap: 6px; }
+  .upload-status { font-size: 11px; margin-top: 4px; }
+  .upload-status.ok  { color: var(--green); }
+  .upload-status.err { color: var(--red); }
+
+  @media (max-width: 760px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .container { padding: 16px; }
+    header { padding: 0 16px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="7" width="14" height="3" rx="1" fill="white"/>
+        <rect x="2" y="12" width="14" height="3" rx="1" fill="white"/>
+        <rect x="2" y="2" width="14" height="3" rx="1" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">FBD AceroCalc</div>
+      <div class="logo-sub">Generador de lista de compra</div>
+    </div>
+  </div>
+  <nav>
+    <button class="btn btn-sm" onclick="resetDemo()">↺ Cargar ejemplo</button>
+    <button class="btn btn-sm" onclick="clearAll()">✕ Limpiar todo</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="grid-2">
+
+    <!-- ── Lista de materiales ── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Lista de materiales (LDM)</span>
+        <button class="btn btn-sm" onclick="addBomRow()">+ Agregar fila</button>
+      </div>
+      <div class="card-body">
+        <div class="proj-row">
+          <label>N° Proyecto</label>
+          <input id="projectNo" value="P2601" placeholder="Ej. P2601">
+          <label style="margin-left:12px;">Revisión</label>
+          <input id="projectRev" value="Rev.0" style="width:80px;" placeholder="Rev.0">
+        </div>
+
+        <!-- Upload zone BOM -->
+        <div class="upload-zone" id="bomDropZone" onclick="document.getElementById('bomFileInput').click()"
+             ondragover="handleDragOver(event,'bomDropZone')" ondragleave="handleDragLeave('bomDropZone')" ondrop="handleDrop(event,'bom')">
+          <input type="file" id="bomFileInput" accept=".xlsx,.xls" onchange="handleFileSelect(event,'bom')">
+          <div class="upload-icon">📂</div>
+          <div class="upload-text">
+            <strong>Subir Excel de LDM</strong><br>
+            <span id="bomFileStatus" class="upload-status">Arrastra un archivo .xlsx o haz clic para seleccionar</span>
+          </div>
+          <div class="upload-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-sm" onclick="downloadBomTemplate()" title="Descargar plantilla Excel">↓ Plantilla</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="dt" id="bomTable">
+            <thead>
+              <tr>
+                <th>Marca</th>
+                <th>Perfil</th>
+                <th>Grado</th>
+                <th>Cant.</th>
+                <th>Longitud (mm)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="bomBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Catálogo de acero ── -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Catálogo comercial de acero</span>
+        <button class="btn btn-sm" onclick="addCatRow()">+ Agregar perfil</button>
+      </div>
+      <div class="card-body">
+
+        <!-- Upload zone Catalogue -->
+        <div class="upload-zone" id="catDropZone" onclick="document.getElementById('catFileInput').click()"
+             ondragover="handleDragOver(event,'catDropZone')" ondragleave="handleDragLeave('catDropZone')" ondrop="handleDrop(event,'cat')">
+          <input type="file" id="catFileInput" accept=".xlsx,.xls" onchange="handleFileSelect(event,'cat')">
+          <div class="upload-icon">📂</div>
+          <div class="upload-text">
+            <strong>Subir Excel de catálogo</strong><br>
+            <span id="catFileStatus" class="upload-status">Arrastra un archivo .xlsx o haz clic para seleccionar</span>
+          </div>
+          <div class="upload-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-sm" onclick="downloadCatTemplate()" title="Descargar plantilla Excel">↓ Plantilla</button>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="dt" id="catTable">
+            <thead>
+              <tr>
+                <th>Perfil</th>
+                <th>Grado</th>
+                <th>Long. comercial (mm)</th>
+                <th>kg/m</th>
+                <th>Precio/kg</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="catBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; font-size:12px; color:var(--text-muted);">
+          Edita este catálogo para reflejar los perfiles disponibles con tu proveedor.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+
+  <!-- ── Generate bar ── -->
+  <div class="gen-bar">
+    <span class="offcut-note">♻ Desperdicios ≥ 500 mm se reutilizan antes de abrir una barra nueva</span>
+    <label class="kerf-control">KERF (mm)
+      <input id="kerfInput" type="number" min="0" step="0.1" placeholder="3">
+    </label>
+    <button class="btn btn-primary" onclick="generate()">⚙ Generar lista de compra</button>
+  </div>
+
+  <!-- ── Output ── -->
+  <div class="card" style="margin-top:8px;">
+    <div class="card-header">
+      <span class="card-title">Resultado</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="outputMeta" style="font-size:12px;color:var(--text-muted);"></span>
+        <button class="btn btn-sm btn-export" onclick="exportCSV()">↓ Exportar CSV</button>
+        <button class="btn btn-sm btn-export" onclick="exportXLSX()">Exportar XLSX</button>
+        <button class="btn btn-sm btn-export" onclick="printReport()">&#128424; Imprimir</button>
+      </div>
+    </div>
+    <div class="card-body" id="outputBody">
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        Ingresa la lista de materiales y presiona <strong>Generar lista de compra</strong>.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<footer>
+  FBD AceroCalc — Generador de lista de compra de acero estructural &nbsp;·&nbsp; Uso interno
+</footer>
+
+<script>
+const OFFCUT_THRESHOLD = 500;
+const DEFAULT_KERF = 3;
+let KERF = DEFAULT_KERF;
+
+const defaultBOM = [
+  {mark:'A1', profile:'L89*89*6', grade:'A50', qty:4, length:2996},
+  {mark:'A2', profile:'L89*89*6', grade:'A50', qty:4, length:3094},
+  {mark:'A3', profile:'L89*89*6', grade:'A50', qty:16, length:3422},
+  {mark:'B',  profile:'L100*100*12', grade:'A50', qty:8, length:3422},
+];
+
+const defaultCat = [
+  {profile:'L65*65*6',    grade:'A50',      stockLen:12200, kgm:5.65},
+  {profile:'L75*75*6',    grade:'A50',      stockLen:12200, kgm:6.84},
+  {profile:'L89*89*6',    grade:'A50',      stockLen:12200, kgm:8.13},
+  {profile:'L100*100*8',  grade:'A50',      stockLen:12200, kgm:12.2},
+  {profile:'L100*100*12', grade:'A50',      stockLen:12200, kgm:18.0},
+  {profile:'L125*125*10', grade:'A50',      stockLen:12200, kgm:19.0},
+  {profile:'L150*150*12', grade:'A50',      stockLen:12200, kgm:27.3},
+  {profile:'L65*65*6',    grade:'300PLUS',  stockLen:12200, kgm:5.65},
+  {profile:'L100*100*10', grade:'300PLUS',  stockLen:12200, kgm:15.1},
+  {profile:'RHS100*50*4', grade:'350L0',    stockLen:8000,  kgm:7.07},
+  {profile:'RHS150*100*5',grade:'350L0',    stockLen:8000,  kgm:11.7},
+  {profile:'SHS75*75*4',  grade:'350L0',    stockLen:8000,  kgm:8.49},
+  {profile:'UB150*14',    grade:'300PLUS',  stockLen:12000, kgm:14.0},
+  {profile:'UB200*25',    grade:'300PLUS',  stockLen:12000, kgm:25.1},
+  {profile:'UC150*23',    grade:'300PLUS',  stockLen:12000, kgm:23.4},
+  {profile:'PFC150',      grade:'300PLUS',  stockLen:12000, kgm:17.7},
+  {profile:'FLAT50*6',    grade:'300PLUS',  stockLen:6000,  kgm:2.36},
+  {profile:'FLAT100*10',  grade:'300PLUS',  stockLen:6000,  kgm:7.85},
+];
+
+let bomRows = defaultBOM.map(r=>({...r}));
+let catRows = defaultCat.map(r=>({...r}));
+
+function cleanNumeric(value, decimals=6){
+  const n = parseFloat(value);
+  if(!Number.isFinite(n)) return 0;
+  return Number(n.toFixed(decimals));
+}
+
+// ── Render BOM ──────────────────────────────────────────────
+function renderBOM(){
+  const tb = document.getElementById('bomBody');
+  tb.innerHTML = '';
+  bomRows.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input value="${esc(r.mark)}" onchange="bomRows[${i}].mark=this.value"></td>
+      <td><input value="${esc(r.profile)}" onchange="bomRows[${i}].profile=this.value" style="min-width:110px;"></td>
+      <td><input value="${esc(r.grade)}" onchange="bomRows[${i}].grade=this.value" style="width:80px;"></td>
+      <td><input type="number" min="1" value="${r.qty}" style="width:54px;" onchange="bomRows[${i}].qty=+this.value"></td>
+      <td><input type="number" min="1" value="${cleanNumeric(r.length)}" style="width:88px;" onchange="bomRows[${i}].length=cleanNumeric(this.value)"></td>
+      <td><button class="btn btn-sm btn-danger" onclick="removeBom(${i})">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function removeBom(i){ bomRows.splice(i,1); renderBOM(); }
+function addBomRow(){ bomRows.push({mark:'',profile:'',grade:'A50',qty:1,length:1000}); renderBOM(); }
+
+// ── Render Catalogue ────────────────────────────────────────
+function renderCat(){
+  const tb = document.getElementById('catBody');
+  tb.innerHTML = '';
+  catRows.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input value="${esc(r.profile)}" onchange="catRows[${i}].profile=this.value" style="min-width:110px;"></td>
+      <td><input value="${esc(r.grade)}" onchange="catRows[${i}].grade=this.value" style="width:90px;"></td>
+      <td><input type="number" min="1" value="${r.stockLen}" style="width:110px;" onchange="catRows[${i}].stockLen=+this.value"></td>
+      <td><input type="number" min="0" step="0.001" value="${r.kgm}" style="width:70px;" onchange="catRows[${i}].kgm=+this.value"></td>
+      <td><input type="number" min="0" step="0.01" value="${r.precioKg||0}" style="width:80px;" onchange="catRows[${i}].precioKg=+this.value"></td>
+      <td><button class="btn btn-sm btn-danger" onclick="removeCat(${i})">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function removeCat(i){ catRows.splice(i,1); renderCat(); }
+function addCatRow(){ catRows.push({profile:'',grade:'',stockLen:12000,kgm:0,precioKg:0}); renderCat(); }
+
+// Cut optimiser: compara acomodos y conserva el mejor plan encontrado.
+function scorePlan(bars, stockLen){
+  const totalRemaining = bars.reduce((s,b)=>s+b.remaining,0);
+  const wasteMm = bars.reduce((s,b)=>s+(b.remaining>0 && b.remaining<OFFCUT_THRESHOLD?b.remaining:0),0);
+  const offcutMm = bars.reduce((s,b)=>s+(b.remaining>=OFFCUT_THRESHOLD?b.remaining:0),0);
+  return {bars:bars.length, wasteMm, totalRemaining, offcutMm, stockLen};
+}
+
+function isBetterPlan(candidate, current){
+  if(!current) return true;
+  const a = candidate.score;
+  const b = current.score;
+  if(a.bars !== b.bars) return a.bars < b.bars;
+  if(a.wasteMm !== b.wasteMm) return a.wasteMm < b.wasteMm;
+  if(a.totalRemaining !== b.totalRemaining) return a.totalRemaining < b.totalRemaining;
+  return a.offcutMm > b.offcutMm;
+}
+
+function pickBar(bars, needed, mode){
+  if(mode === 'first-fit'){
+    return bars.find(bar=>bar.remaining >= needed) || null;
+  }
+
+  let best = null;
+  let bestScore = mode === 'worst-fit' ? -Infinity : Infinity;
+
+  for(const bar of bars){
+    if(bar.remaining < needed) continue;
+    const afterCut = bar.remaining - needed;
+    if((mode === 'worst-fit' && afterCut > bestScore) || (mode === 'best-fit' && afterCut < bestScore)){
+      best = bar;
+      bestScore = afterCut;
+    }
+  }
+
+  return best;
+}
+
+function simulatePlan(pieces, stockLen, strategyName, mode){
+  const bars = []; // {remaining, cuts:[{mark,len,spliced}], reason}
+
+  for(const p of pieces){
+    const needed = p.length + KERF;
+
+    if(needed <= stockLen){
+      const bar = pickBar(bars, needed, mode);
+      if(bar){
+        bar.cuts.push({mark:p.mark, len:p.length, spliced:false});
+        bar.remaining -= needed;
+      } else {
+        bars.push({
+          remaining: stockLen - needed,
+          cuts:[{mark:p.mark, len:p.length, spliced:false}],
+          reason:`Se abrio porque ninguna barra existente tenia ${needed} mm disponibles para ${p.mark || 'pieza sin marca'}.`
+        });
+      }
+    } else {
+      let lengthLeft = p.length;
+      const usableFromNewBar = stockLen - KERF;
+      let tramo = 1;
+
+      let firstBar = null;
+      let firstCutLen = 0;
+      for(const bar of bars){
+        const usable = Math.max(0, bar.remaining - KERF);
+        if(usable >= OFFCUT_THRESHOLD && usable > firstCutLen){
+          firstCutLen = usable;
+          firstBar = bar;
+        }
+      }
+
+      const lengthAfterFirst = firstBar ? Math.max(0, lengthLeft - firstCutLen) : lengthLeft;
+      const totalTramos = (firstBar ? 1 : 0) + Math.ceil(lengthAfterFirst / usableFromNewBar);
+
+      if(firstBar){
+        firstBar.cuts.push({mark:`${p.mark} (tramo ${tramo}/${totalTramos})`, len:firstCutLen, spliced:true});
+        lengthLeft -= firstCutLen;
+        firstBar.remaining = 0;
+        tramo++;
+      }
+
+      while(lengthLeft > 0){
+        const isLast = lengthLeft <= usableFromNewBar;
+
+        if(isLast){
+          const lastLen = lengthLeft;
+          const rem = stockLen - lastLen - KERF;
+          bars.push({
+            remaining: Math.max(0, rem),
+            cuts:[{mark:`${p.mark} (tramo ${tramo}/${totalTramos})`, len:lastLen, spliced:true}],
+            reason:firstBar
+              ? `Se abrio para completar el empalme de ${p.mark || 'pieza sin marca'} despues de reutilizar un sobrante existente.`
+              : `Se abrio porque ${p.mark || 'pieza sin marca'} mide ${p.length} mm y excede la barra comercial.`
+          });
+          lengthLeft = 0;
+        } else {
+          const tramoLen = usableFromNewBar;
+          bars.push({
+            remaining: 0,
+            cuts:[{mark:`${p.mark} (tramo ${tramo}/${totalTramos})`, len:tramoLen, spliced:true}],
+            reason:`Se abrio como tramo completo de empalme para ${p.mark || 'pieza sin marca'}.`
+          });
+          lengthLeft -= tramoLen;
+          tramo++;
+        }
+      }
+    }
+  }
+
+  return {
+    bars,
+    strategy: `${strategyName} / ${mode}`,
+    score: scorePlan(bars, stockLen)
+  };
+}
+
+// Cut optimiser: compara acomodos y conserva el mejor plan encontrado.
+function optimise(pieces, stockLen){
+  const indexed = pieces.map((p,i)=>({...p, _i:i}));
+  const orders = [
+    {name:'longitudes descendentes', items:[...indexed].sort((a,b)=>b.length-a.length || a._i-b._i)},
+    {name:'longitudes ascendentes', items:[...indexed].sort((a,b)=>a.length-b.length || a._i-b._i)},
+    {name:'orden de LDM', items:[...indexed]},
+    {name:'sobrantes ajustados', items:[...indexed].sort((a,b)=>(b.length % stockLen)-(a.length % stockLen) || b.length-a.length || a._i-b._i)}
+  ];
+  const modes = ['best-fit','first-fit','worst-fit'];
+  let best = null;
+
+  for(const order of orders){
+    for(const mode of modes){
+      const plan = simulatePlan(order.items, stockLen, order.name, mode);
+      if(isBetterPlan(plan, best)) best = plan;
+    }
+  }
+
+  best.bars.forEach((bar,i)=>{ bar.index = i + 1; });
+  return best;
+}
+
+function fmtNumber(value, decimals=2){
+  return Number(value||0).toLocaleString('en-US', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+}
+
+function getKerf(){
+  const el = document.getElementById('kerfInput');
+  if(!el || el.value.trim() === '') return DEFAULT_KERF;
+  const value = Number(el.value);
+  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_KERF;
+}
+
+function validateInputs(){
+  const errors = [];
+  const catalogKeys = new Set(catRows
+    .filter(c=>c.profile && c.grade)
+    .map(c=>`${c.profile}||${c.grade}`));
+
+  bomRows.forEach((r,i)=>{
+    const rowNo = i + 1;
+    const qty = Number(r.qty);
+
+    if(r.profile && r.grade && !catalogKeys.has(`${r.profile}||${r.grade}`)){
+      errors.push(`LDM fila ${rowNo}: el perfil "${esc(r.profile)}" grado "${esc(r.grade)}" no existe en el catalogo.`);
+    }
+
+    if(r.profile && (!Number.isInteger(qty) || qty <= 0)){
+      errors.push(`LDM fila ${rowNo}: la cantidad debe ser un numero entero mayor a 0.`);
+    }
+  });
+
+  catRows.forEach((r,i)=>{
+    const rowNo = i + 1;
+    const kgm = Number(r.kgm);
+    if((r.profile || r.grade || r.stockLen) && (!kgm || kgm <= 0)){
+      errors.push(`Catalogo fila ${rowNo}: el perfil "${esc(r.profile)}" debe tener kg/m mayor a 0.`);
+    }
+  });
+
+  return errors;
+}
+
+function showValidationErrors(errors){
+  window._state = null;
+  const items = errors.map(e=>`<li>${e}</li>`).join('');
+  document.getElementById('outputBody').innerHTML = `
+    <div class="empty" style="text-align:left;">
+      <div class="empty-icon" style="text-align:center;">!</div>
+      <strong>Corrige estas validaciones antes de generar:</strong>
+      <ul style="margin:12px 0 0 20px; line-height:1.7;">${items}</ul>
+    </div>`;
+}
+
+// ── Generate ─────────────────────────────────────────────────
+function getWorkshopRows(cutPlans){
+  const rows = [];
+  for(const [,plan] of Object.entries(cutPlans)){
+    plan.bars.forEach((bar,bi)=>{
+      const sequence = bar.cuts.map(c=>`${c.mark} ${c.len} mm`).join(' -> ');
+      const status = bar.remaining>=OFFCUT_THRESHOLD ? 'Guardar sobrante' : bar.remaining>0 ? 'Desperdicio' : 'Uso completo';
+      const offcutText = bar.remaining>0 ? `${bar.remaining} mm` : '0 mm';
+      const action = bar.remaining>=OFFCUT_THRESHOLD
+        ? `Guardar sobrante: ${plan.profile} ${plan.grade} - ${bar.remaining} mm - Barra ${bi+1}`
+        : status;
+      rows.push({
+        profile:plan.profile,
+        grade:plan.grade,
+        stockLen:plan.stockLen,
+        barNo:bi+1,
+        sequence,
+        offcut:offcutText,
+        offcutMm:bar.remaining,
+        action,
+        status,
+        reason:bar.reason || 'Acomodo dentro de barra existente.'
+      });
+    });
+  }
+  return rows;
+}
+
+function generate(){
+  const proj = document.getElementById('projectNo').value.trim() || 'SIN-PROYECTO';
+  const rev  = document.getElementById('projectRev').value.trim();
+  KERF = getKerf();
+  document.getElementById('outputMeta').textContent = `${proj}  ${rev}`;
+
+  const validationErrors = validateInputs();
+  if(validationErrors.length){
+    showValidationErrors(validationErrors);
+    return;
+  }
+
+  // Group BOM by profile+grade
+  const groups = {};
+  for(const r of bomRows){
+    if(!r.profile || !r.grade || !r.qty || !r.length) continue;
+    const key = r.profile+'||'+r.grade;
+    if(!groups[key]) groups[key]={profile:r.profile, grade:r.grade, items:[]};
+    for(let n=0;n<r.qty;n++) groups[key].items.push({mark:r.mark, length:r.length});
+  }
+
+  if(!Object.keys(groups).length){
+    document.getElementById('outputBody').innerHTML = '<div class="empty"><div class="empty-icon">⚠</div>No hay filas válidas en la lista de materiales.</div>';
+    return;
+  }
+
+  const purchaseRows = [];
+  const cutPlans = {};
+  let totBars=0, totPesoComprado=0, totPesoUtil=0, totPesoKerf=0, totPesoSobrante=0, totPesoDesperdicio=0, totCostoComprado=0, totCostoUtil=0, totCostoMerma=0, totValorSobrante=0;
+
+  for(const [key,grp] of Object.entries(groups)){
+    const cat = catRows.find(c=>c.profile===grp.profile && c.grade===grp.grade);
+    if(!cat){ purchaseRows.push({profile:grp.profile,grade:grp.grade,err:true}); continue; }
+
+    const kgm = cat.kgm;
+    const precioKg = Number(cat.precioKg)||0;
+    const stockLen = cat.stockLen;
+
+    const planResult = optimise(grp.items, stockLen);
+    const bars = planResult.bars;
+    const qty   = bars.length;
+    const totalMm  = qty * stockLen;
+    const usefulMm = grp.items.reduce((s,p)=>s+p.length,0);
+    const cutCount = bars.reduce((s,b)=>s+b.cuts.length,0);
+    const kerfMm   = cutCount * KERF;
+    const wasteMm  = bars.reduce((s,b)=>s+(b.remaining>0 && b.remaining<OFFCUT_THRESHOLD?b.remaining:0),0);
+    const offMm    = bars.reduce((s,b)=>s+(b.remaining>=OFFCUT_THRESHOLD?b.remaining:0),0);
+    const usedMm   = usefulMm + kerfMm;
+
+    const pesoComprado    = (totalMm/1000)*kgm;
+    const pesoUtil        = (usefulMm/1000)*kgm;
+    const pesoKerf        = (kerfMm/1000)*kgm;
+    const pesoSobrante    = (offMm/1000)*kgm;
+    const pesoDesperdicio = (wasteMm/1000)*kgm;
+    const eficienciaUtil  = pesoComprado ? (pesoUtil/pesoComprado*100) : 0;
+    const aprovechamiento = pesoComprado ? ((pesoUtil+pesoSobrante)/pesoComprado*100) : 0;
+    const costoComprado = pesoComprado * precioKg;
+    const costoUtil = pesoUtil * precioKg;
+    const costoMerma = (pesoKerf+pesoDesperdicio) * precioKg;
+    const valorSobrante = pesoSobrante * precioKg;
+
+    totBars             += qty;
+    totPesoComprado     += pesoComprado;
+    totPesoUtil         += pesoUtil;
+    totPesoKerf         += pesoKerf;
+    totPesoSobrante     += pesoSobrante;
+    totPesoDesperdicio  += pesoDesperdicio;
+    totCostoComprado    += costoComprado;
+    totCostoUtil        += costoUtil;
+    totCostoMerma       += costoMerma;
+    totValorSobrante    += valorSobrante;
+    const hasSplice = bars.some(b=>b.cuts.some(c=>c.spliced));
+    purchaseRows.push({profile:grp.profile,grade:grp.grade,qty,stockLen,precioKg,pesoComprado,pesoUtil,pesoKerf,pesoSobrante,pesoDesperdicio,eficienciaUtil,aprovechamiento,costoComprado,costoUtil,costoMerma,valorSobrante,usedMm,totalMm,wasteMm,offMm,err:false,fromCat:!!cat,hasSplice});
+    cutPlans[key]={bars,stockLen,kgm,profile:grp.profile,grade:grp.grade,strategy:planResult.strategy,score:planResult.score};
+  }
+
+  const effUtil = totPesoComprado ? (totPesoUtil/totPesoComprado*100).toFixed(1) : 0;
+
+  let html = '';
+
+  // Metrics
+  html += `<div class="metrics-row">
+    <div class="metric"><div class="metric-label">Barras a comprar</div><div class="metric-value">${totBars}</div></div>
+    <div class="metric"><div class="metric-label">Peso comprado</div><div class="metric-value">${fmtNumber(totPesoComprado,1)} <span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Peso &uacute;til</div><div class="metric-value">${fmtNumber(totPesoUtil,1)} <span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Eficiencia &uacute;til</div><div class="metric-value">${effUtil}<span class="metric-unit">%</span></div></div>
+    <div class="metric"><div class="metric-label">KERF</div><div class="metric-value">${fmtNumber(totPesoKerf,1)} <span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Desperdicio</div><div class="metric-value">${fmtNumber(totPesoDesperdicio,1)} <span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Merma total (KERF + desperdicio)</div><div class="metric-value">${fmtNumber(totPesoKerf+totPesoDesperdicio,1)} <span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Sobrante reutilizable</div><div class="metric-value">${fmtNumber(totPesoSobrante,1)} <span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Costo comprado</div><div class="metric-value">$${fmtNumber(totCostoComprado,2)}</div></div>
+    <div class="metric"><div class="metric-label">Costo &uacute;til</div><div class="metric-value">$${fmtNumber(totCostoUtil,2)}</div></div>
+    <div class="metric"><div class="metric-label">Costo merma</div><div class="metric-value">$${fmtNumber(totCostoMerma,2)}</div></div>
+    <div class="metric"><div class="metric-label">Valor sobrante reutilizable</div><div class="metric-value">$${fmtNumber(totValorSobrante,2)}</div></div>
+  </div>`;
+
+  html += `<div style="font-size:12px;color:var(--text-muted);margin:-6px 0 16px;">Comentario: KERF utilizado en el plan de corte: ${KERF} mm.</div>`;
+
+  // Tabs
+  html += `<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('lista',this)">Lista de compra</button>
+    <button class="tab-btn" onclick="switchTab('corte',this)">Plan de corte</button>
+    <button class="tab-btn" onclick="switchTab('orden',this)">Orden de corte</button>
+  </div>`;
+
+  // Tab: Lista de compra
+  html += `<div id="tab-lista" class="tab-content active">
+    <div class="tbl-wrap">
+    <table class="dt">
+      <thead><tr>
+        <th>#</th><th>Perfil</th><th>Grado</th>
+        <th>Cantidad</th><th>Long. comercial (mm)</th><th>Peso comprado (kg)</th><th>Peso &uacute;til (kg)</th><th>KERF (kg)</th><th>Sobrante (kg)</th><th>Desperdicio (kg)</th><th>Eficiencia &uacute;til</th><th>Aprov. c/sobrantes</th><th>Estado</th>
+      </tr></thead>
+      <tbody>`;
+
+  purchaseRows.forEach((r,i)=>{
+    if(r.err){
+      html+=`<tr>
+        <td>${i+1}</td><td><strong>${esc(r.profile)}</strong></td><td>${esc(r.grade)}</td>
+        <td colspan="9" style="color:var(--red);">Perfil no encontrado en el catÃ¡logo</td>
+        <td><span class="badge badge-error">Error</span></td>
+      </tr>`;
+    } else {
+      const badgeClass = r.eficienciaUtil>=90?'badge-ok':r.eficienciaUtil>=75?'badge-warn':'badge-error';
+      const spliceWarning = r.hasSplice ? `<span class="badge badge-warn" title="Uno o más elementos superan la longitud comercial y requieren empalme">⚠ Empalme requerido</span>` : `<span class="badge badge-ok">OK</span>`;
+      html+=`<tr>
+        <td>${i+1}</td><td><strong>${esc(r.profile)}</strong></td><td>${esc(r.grade)}</td>
+        <td style="font-size:16px;font-weight:600;">${r.qty}</td>
+        <td>${r.stockLen.toLocaleString('es')}</td>
+        <td>${r.pesoComprado.toFixed(1)}</td>
+        <td>${r.pesoUtil.toFixed(1)}</td>
+        <td>${r.pesoKerf.toFixed(1)}</td>
+        <td>${r.pesoSobrante.toFixed(1)}</td>
+        <td>${r.pesoDesperdicio.toFixed(1)}</td>
+        <td><span class="badge ${badgeClass}">${r.eficienciaUtil.toFixed(0)}%</span></td>
+        <td>${r.aprovechamiento.toFixed(0)}%</td>
+        <td>${spliceWarning}</td>
+      </tr>`;
+    }
+  });
+  html+=`</tbody></table></div></div>`;
+
+  // Tab: Plan de corte
+  html += `<div id="tab-corte" class="tab-content">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#185FA5;"></div><span>Material cortado</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7B3FA0;"></div><span>Tramo empalme (pieza &gt; long. comercial)</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div><span>Desperdicio reutilizable (≥500 mm)</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EF9F27;"></div><span>Desperdicio (&lt;500 mm)</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D3D1C7;"></div><span>Corte de sierra</span></div>
+    </div>`;
+
+  for(const [key,plan] of Object.entries(cutPlans)){
+    html+=`<div class="cut-group">
+      <div class="cut-group-title">
+        ${esc(plan.profile)}
+        <span class="cut-group-sub">${esc(plan.grade)} - barra comercial ${plan.stockLen.toLocaleString('es')} mm - mejor acomodo: ${esc(plan.strategy)}</span>
+      </div>`;
+
+    plan.bars.forEach((bar,bi)=>{
+      const L = plan.stockLen;
+      const barHasSplice = bar.cuts.some(c=>c.spliced);
+      html+=`<div class="cut-row">
+        <span class="cut-bar-label">Barra ${bi+1}${barHasSplice?' 🔗':''}</span>
+        <div class="cut-bar">`;
+      bar.cuts.forEach(c=>{
+        const pct = Math.min((c.len/L*100), 100).toFixed(2);
+        const segColor = c.spliced ? '#7B3FA0' : '#185FA5';
+        html+=`<div class="seg-cut" style="width:${pct}%;background:${segColor};" title="${esc(c.mark)}: ${c.len} mm"></div>
+               <div class="seg-kerf" title="Sierra: ${KERF} mm"></div>`;
+      });
+      const rem = bar.remaining;
+      if(rem > 0){
+        const rpct = (rem/L*100).toFixed(2);
+        const cls = rem>=OFFCUT_THRESHOLD?'seg-offcut':'seg-waste';
+        html+=`<div class="${cls}" style="width:${rpct}%;" title="${rem>=OFFCUT_THRESHOLD?'Reutilizable':'Desperdicio'}: ${rem} mm"></div>`;
+      }
+      html+=`</div>`;
+      const cuts = bar.cuts.map(c=>`${c.mark}(${c.len}mm)`).join('  ');
+      const tailText = barHasSplice && bar.remaining===0
+        ? '🔗 Tramo empalme'
+        : bar.remaining>=OFFCUT_THRESHOLD
+          ? `♻ Desperdicio ${bar.remaining} mm`
+          : bar.remaining>0
+            ? `✕ ${bar.remaining} mm desperdicio`
+            : '✓ Uso completo';
+      const tailColor = (barHasSplice&&bar.remaining===0)?'#7B3FA0':bar.remaining>=OFFCUT_THRESHOLD?'var(--green)':bar.remaining>0?'var(--amber)':'var(--text-muted)';
+      html+=`<span class="cut-tail" style="color:${tailColor};">${tailText}</span>
+      </div>`;
+      html+=`<div style="font-size:11px;color:var(--text-hint);margin:-4px 0 2px 66px;">${cuts}</div>`;
+      html+=`<div style="font-size:11px;color:var(--text-muted);margin:0 0 8px 66px;">Motivo barra ${bi+1}: ${esc(bar.reason || 'Acomodo dentro de barra existente.')}</div>`;
+    });
+    html+=`</div>`;
+  }
+  html+=`</div>`;
+
+  // Tab: Orden de corte
+  const workshopRows = getWorkshopRows(cutPlans);
+  const workshopBars = workshopRows.length;
+  const workshopCuts = workshopRows.reduce((s,r)=>s+r.sequence.split(' -> ').filter(Boolean).length,0);
+  const workshopOffcuts = workshopRows.filter(r=>r.offcutMm>=OFFCUT_THRESHOLD).length;
+  html += `<div id="tab-orden" class="tab-content">
+    <div class="metrics-row">
+      <div class="metric"><div class="metric-label">Barras a cortar</div><div class="metric-value">${workshopBars}</div></div>
+      <div class="metric"><div class="metric-label">Cortes totales</div><div class="metric-value">${workshopCuts}</div></div>
+      <div class="metric"><div class="metric-label">Sobrantes a guardar</div><div class="metric-value">${workshopOffcuts}</div></div>
+      <div class="metric"><div class="metric-label">KERF usado</div><div class="metric-value">${KERF}<span class="metric-unit"> mm</span></div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="dt">
+        <thead><tr><th>Perfil</th><th>Grado</th><th>Barra</th><th>Secuencia de cortes</th><th>Sobrante</th><th>Accion</th><th>Motivo</th></tr></thead>
+        <tbody>`;
+  workshopRows.forEach(r=>{
+    html += `<tr>
+      <td><strong>${esc(r.profile)}</strong></td>
+      <td>${esc(r.grade)}</td>
+      <td>Barra ${r.barNo}</td>
+      <td>${esc(r.sequence)}</td>
+      <td>${esc(r.offcut)}</td>
+      <td>${esc(r.action)}</td>
+      <td>${esc(r.reason)}</td>
+    </tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  document.getElementById('outputBody').innerHTML = html;
+  window._state = {purchaseRows, cutPlans, proj, rev};
+}
+
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ── Export CSV ───────────────────────────────────────────────
+function exportCSV(){
+  if(!window._state){ alert('Primero genera la lista de compra.'); return; }
+  const {purchaseRows, cutPlans, proj, rev} = window._state;
+  const now = new Date().toLocaleDateString('es');
+  let csv = `Proyecto,${proj}\nRevisión,${rev}\nFecha,${now}\n\n`;
+  csv += 'Lista de compra\n\n';
+  csv += 'No.,Perfil,Grado,Cantidad,Long. comercial (mm),Peso comprado (kg),Peso util (kg),KERF (kg),Sobrante reutilizable (kg),Desperdicio (kg),Eficiencia util (%),Aprovechamiento con sobrantes (%)\n';
+  purchaseRows.forEach((r,i)=>{
+    if(!r.err) csv += `${i+1},"${r.profile}","${r.grade}",${r.qty},${r.stockLen},${r.pesoComprado.toFixed(1)},${r.pesoUtil.toFixed(1)},${r.pesoKerf.toFixed(1)},${r.pesoSobrante.toFixed(1)},${r.pesoDesperdicio.toFixed(1)},${r.eficienciaUtil.toFixed(1)},${r.aprovechamiento.toFixed(1)}\n`;
+  });
+  csv += '\nPlan de corte\n\n';
+  csv += 'Perfil,Grado,Barra No.,Cortes (marca:longitud mm),Sobrante (mm),Estado,Motivo apertura\n';
+  for(const [,plan] of Object.entries(cutPlans)){
+    plan.bars.forEach((bar,bi)=>{
+      const cuts = bar.cuts.map(c=>`${c.mark}:${c.len}`).join(' | ');
+      const estado = bar.remaining>=OFFCUT_THRESHOLD?'Desperdicio reutilizable':bar.remaining>0?'Desperdicio':'Uso completo';
+      csv += `"${plan.profile}","${plan.grade}",${bi+1},"${cuts}",${bar.remaining},"${estado}","${bar.reason || ''}"\n`;
+    });
+  }
+  const blob = new Blob(['\uFEFF'+csv,], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `${proj}_${rev}_lista_compra.csv`; a.click();
+}
+
+// ── Print ────────────────────────────────────────────────────
+function cleanFilePart(value){
+  return String(value || '').trim().replace(/[\\/:*?"<>|]+/g,'_') || 'SIN_DATO';
+}
+
+function addWorkbookSheet(wb, name, rows, widths){
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  if(widths) ws['!cols'] = widths.map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws, name);
+}
+
+function exportXLSX(){
+  if(!window._state){ alert('Primero genera la lista de compra.'); return; }
+  const {purchaseRows, cutPlans, proj, rev} = window._state;
+  const now = new Date().toLocaleDateString('es');
+  const validRows = purchaseRows.filter(r=>!r.err);
+  const totals = validRows.reduce((acc,r)=>{
+    acc.barras += r.qty;
+    acc.pesoComprado += r.pesoComprado;
+    acc.pesoUtil += r.pesoUtil;
+    acc.pesoKerf += r.pesoKerf;
+    acc.pesoSobrante += r.pesoSobrante;
+    acc.pesoDesperdicio += r.pesoDesperdicio;
+    return acc;
+  }, {barras:0,pesoComprado:0,pesoUtil:0,pesoKerf:0,pesoSobrante:0,pesoDesperdicio:0});
+  totals.eficienciaUtil = totals.pesoComprado ? totals.pesoUtil/totals.pesoComprado*100 : 0;
+  totals.aprovechamiento = totals.pesoComprado ? (totals.pesoUtil+totals.pesoSobrante)/totals.pesoComprado*100 : 0;
+
+  const wb = XLSX.utils.book_new();
+
+  addWorkbookSheet(wb, 'Lista compra', [
+    ['No.','Perfil','Grado','Cantidad','Long. comercial (mm)','Peso comprado (kg)','Peso util (kg)','KERF (kg)','Sobrante reutilizable (kg)','Desperdicio (kg)','Eficiencia util (%)','Aprovechamiento con sobrantes (%)','Estado'],
+    ...purchaseRows.map((r,i)=>r.err
+      ? [i+1,r.profile,r.grade,'','','','','','','','','','Perfil no encontrado en catalogo']
+      : [i+1,r.profile,r.grade,r.qty,r.stockLen,Number(r.pesoComprado.toFixed(1)),Number(r.pesoUtil.toFixed(1)),Number(r.pesoKerf.toFixed(1)),Number(r.pesoSobrante.toFixed(1)),Number(r.pesoDesperdicio.toFixed(1)),Number(r.eficienciaUtil.toFixed(1)),Number(r.aprovechamiento.toFixed(1)),r.hasSplice?'Empalme requerido':'OK'])
+  ], [6,18,12,10,20,18,15,12,24,16,18,30,22]);
+
+  const planRows = [['Perfil','Grado','Estrategia ganadora','Barra No.','Cortes (marca:longitud mm)','Sobrante (mm)','Estado','Motivo apertura']];
+  for(const [,plan] of Object.entries(cutPlans)){
+    plan.bars.forEach((bar,bi)=>{
+      const cuts = bar.cuts.map(c=>`${c.mark}:${c.len}`).join(' | ');
+      const estado = bar.remaining>=OFFCUT_THRESHOLD?'Sobrante reutilizable':bar.remaining>0?'Desperdicio':'Uso completo';
+      planRows.push([plan.profile,plan.grade,plan.strategy,bi+1,cuts,bar.remaining,estado,bar.reason || '']);
+    });
+  }
+  addWorkbookSheet(wb, 'Plan corte', planRows, [18,12,32,10,45,14,22,55]);
+
+  const ordenRows = [['Perfil','Grado','Long. comercial (mm)','Barra No.','Secuencia de cortes','Sobrante (mm)','Accion','Motivo']];
+  getWorkshopRows(cutPlans).forEach(r=>{
+    ordenRows.push([r.profile,r.grade,r.stockLen,r.barNo,r.sequence,r.offcutMm,r.action,r.reason]);
+  });
+  addWorkbookSheet(wb, 'Orden taller', ordenRows, [18,12,20,10,55,14,42,55]);
+
+  const sobranteRows = [['Perfil','Grado','Barra No.','Sobrante (mm)','Sobrante (m)','kg/m','Sobrante (kg)','Uso sugerido']];
+  for(const [,plan] of Object.entries(cutPlans)){
+    plan.bars.forEach((bar,bi)=>{
+      if(bar.remaining >= OFFCUT_THRESHOLD){
+        sobranteRows.push([plan.profile,plan.grade,bi+1,bar.remaining,Number((bar.remaining/1000).toFixed(3)),plan.kgm,Number((bar.remaining/1000*plan.kgm).toFixed(1)),'Guardar como sobrante reutilizable']);
+      }
+    });
+  }
+  if(sobranteRows.length === 1) sobranteRows.push(['Sin sobrantes reutilizables','','','','','','','']);
+  addWorkbookSheet(wb, 'Sobrantes reutilizables', sobranteRows, [18,12,10,14,12,10,14,34]);
+
+  const warningRows = [['Tipo','Perfil','Grado','Detalle','Accion sugerida']];
+  purchaseRows.filter(r=>r.err).forEach(r=>warningRows.push(['Error',r.profile,r.grade,'Perfil no encontrado en catalogo','Completar catalogo y regenerar']));
+  validRows.filter(r=>r.hasSplice).forEach(r=>warningRows.push(['Advertencia',r.profile,r.grade,'Una o mas piezas exceden la longitud comercial','Revisar empalme en plan de corte']));
+  if(warningRows.length === 1) warningRows.push(['OK','','','Sin advertencias','']);
+  addWorkbookSheet(wb, 'Errores advertencias', warningRows, [16,18,12,45,34]);
+
+  const resumenPerfil = [['Perfil','Grado','Barras','Long. comercial (mm)','Precio/kg','Peso comprado (kg)','Peso util (kg)','KERF (kg)','Sobrante reutilizable (kg)','Desperdicio (kg)','Eficiencia util (%)','Aprovechamiento con sobrantes (%)','Costo comprado','Costo util','Costo merma','Valor sobrante reutilizable','Mejor acomodo']];
+  validRows.forEach(r=>{
+    const plan = cutPlans[`${r.profile}||${r.grade}`];
+    resumenPerfil.push([r.profile,r.grade,r.qty,r.stockLen,r.precioKg,Number(r.pesoComprado.toFixed(1)),Number(r.pesoUtil.toFixed(1)),Number(r.pesoKerf.toFixed(1)),Number(r.pesoSobrante.toFixed(1)),Number(r.pesoDesperdicio.toFixed(1)),Number(r.eficienciaUtil.toFixed(1)),Number(r.aprovechamiento.toFixed(1)),Number(r.costoComprado.toFixed(2)),Number(r.costoUtil.toFixed(2)),Number(r.costoMerma.toFixed(2)),Number(r.valorSobrante.toFixed(2)),plan ? plan.strategy : '']);
+  });
+  addWorkbookSheet(wb, 'Resumen por perfil', resumenPerfil, [18,12,10,20,12,18,15,12,24,16,18,30,16,14,14,26,32]);
+
+  XLSX.writeFile(wb, `${cleanFilePart(proj)}_${cleanFilePart(rev)}_reporte_acero.xlsx`);
+}
+
+function printReport(){
+  if(!window._state){ alert('Primero genera la lista de compra.'); return; }
+  window.print();
+}
+
+// ── Reset / Clear ────────────────────────────────────────────
+function resetDemo(){
+  bomRows = defaultBOM.map(r=>({...r}));
+  catRows = defaultCat.map(r=>({...r}));
+  renderBOM(); renderCat();
+  document.getElementById('projectNo').value='P2601';
+  document.getElementById('projectRev').value='Rev.0';
+  document.getElementById('outputBody').innerHTML='<div class="empty"><div class="empty-icon">📋</div>Presiona <strong>Generar lista de compra</strong> para ver los resultados.</div>';
+  document.getElementById('outputMeta').textContent='';
+  window._state=null;
+}
+
+function clearAll(){
+  bomRows=[]; catRows=[];
+  renderBOM(); renderCat();
+  document.getElementById('outputBody').innerHTML='<div class="empty"><div class="empty-icon">📋</div>Agrega perfiles al catálogo y filas a la lista de materiales.</div>';
+  document.getElementById('outputMeta').textContent='';
+  window._state=null;
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Excel Upload ─────────────────────────────────────────────
+function handleDragOver(e, zoneId){
+  e.preventDefault(); e.stopPropagation();
+  document.getElementById(zoneId).classList.add('drag-over');
+}
+function handleDragLeave(zoneId){
+  document.getElementById(zoneId).classList.remove('drag-over');
+}
+function handleDrop(e, type){
+  e.preventDefault(); e.stopPropagation();
+  const zoneId = type==='bom'?'bomDropZone':'catDropZone';
+  document.getElementById(zoneId).classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if(file) parseExcelFile(file, type);
+}
+function handleFileSelect(e, type){
+  const file = e.target.files[0];
+  if(file) parseExcelFile(file, type);
+  e.target.value = '';
+}
+
+function parseExcelFile(file, type){
+  const statusEl = document.getElementById(type==='bom'?'bomFileStatus':'catFileStatus');
+  if(!file.name.match(/\.(xlsx|xls)$/i)){
+    statusEl.textContent = '✕ Solo se aceptan archivos .xlsx o .xls';
+    statusEl.className = 'upload-status err'; return;
+  }
+  statusEl.textContent = 'Leyendo archivo…';
+  statusEl.className = 'upload-status';
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {defval:''});
+
+      if(type==='bom'){
+        // Helper: find a row value by any of the candidate keys, case-insensitive and trimmed
+        function col(r, candidates){
+          const keys = Object.keys(r);
+          for(const c of candidates){
+            const match = keys.find(k=>k.trim().toLowerCase()===c.toLowerCase());
+            if(match !== undefined && r[match]!=='' && r[match]!==null && r[match]!==undefined) return r[match];
+          }
+          return undefined;
+        }
+        const mapped = rows.map(r=>({
+          mark:    String(col(r,['Marca','Mark','MARCA'])??'').trim(),
+          profile: String(col(r,['Perfil','Profile','Profile Type','PERFIL'])??'').trim(),
+          grade:   String(col(r,['Grado','Grade','GRADO'])??'').trim(),
+          qty:     Math.max(1, parseFloat(col(r,['Cantidad','Cant.','Cant','QTY','Qty','CANTIDAD','cantidad','cant'])??1)||1),
+          length:  cleanNumeric(col(r,['Longitud (mm)','Longitud','Length (mm)','Length','LONGITUD','longitud'])??0),
+        })).filter(r=>r.profile && r.length>0);
+
+        if(!mapped.length){ statusEl.textContent='✕ No se encontraron filas válidas. Verifica los encabezados.'; statusEl.className='upload-status err'; return; }
+        bomRows = mapped;
+        renderBOM();
+        statusEl.textContent = `✓ ${mapped.length} fila(s) cargadas desde "${file.name}"`;
+        statusEl.className = 'upload-status ok';
+
+      } else {
+        const mapped = rows.map(r=>({
+          profile: String(r['Perfil']||r['Profile']||r['Profile Type']||r['PERFIL']||'').trim(),
+          grade:   String(r['Grado']||r['Grade']||r['GRADO']||'').trim(),
+          stockLen:parseFloat(r['Long. comercial (mm)']||r['Longitud comercial']||r['Stock Length (mm)']||r['StockLen']||0)||0,
+          kgm:     parseFloat(r['kg/m']||r['KgM']||r['Kg/m']||r['kg_m']||0)||0,
+          precioKg: parseFloat(r['Precio/kg']||r['Precio por kg']||r['Price/kg']||r['Price per kg']||r['PRECIO/KG']||0)||0,
+        })).filter(r=>r.profile && r.stockLen>0);
+
+        if(!mapped.length){ statusEl.textContent='✕ No se encontraron perfiles válidos. Verifica los encabezados.'; statusEl.className='upload-status err'; return; }
+        catRows = mapped;
+        renderCat();
+        statusEl.textContent = `✓ ${mapped.length} perfil(es) cargados desde "${file.name}"`;
+        statusEl.className = 'upload-status ok';
+      }
+    } catch(err){
+      statusEl.textContent = '✕ Error al leer el archivo: '+err.message;
+      statusEl.className = 'upload-status err';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── Template Downloads ────────────────────────────────────────
+function downloadBomTemplate(){
+  const wb = XLSX.utils.book_new();
+  const data = [
+    ['Marca','Perfil','Grado','Cantidad','Longitud (mm)'],
+    ['A1','L89*89*6','A50',4,2996],
+    ['A2','L89*89*6','A50',4,3094],
+    ['A3','L89*89*6','A50',16,3422],
+    ['B','L100*100*12','A50',8,3422],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:10},{wch:16},{wch:10},{wch:9},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws, 'LDM');
+  XLSX.writeFile(wb, 'Plantilla_LDM.xlsx');
+}
+
+function downloadCatTemplate(){
+  const wb = XLSX.utils.book_new();
+  const data = [
+    ['Perfil','Grado','Long. comercial (mm)','kg/m','Precio/kg'],
+    ...defaultCat.map(r=>[r.profile, r.grade, r.stockLen, r.kgm, r.precioKg||0])
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:16},{wch:12},{wch:22},{wch:8},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Catálogo');
+  XLSX.writeFile(wb, 'Plantilla_Catalogo_Acero.xlsx');
+}
+
+// ── Init ─────────────────────────────────────────────────────
+renderBOM();
+renderCat();
+</script>
+
+<style media="print">
+  header, .gen-bar, .btn, .card-header button, nav { display: none !important; }
+  body { background: white; }
+  .card { border: 1px solid #ccc; box-shadow: none; }
+  .metrics-row { break-inside: avoid; }
+  .cut-group { break-inside: avoid; }
+</style>
+
+</body>
+</html>
+
